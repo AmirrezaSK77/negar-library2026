@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>کتابخانه نگار</title>
+    <style>
+        /* ===== استایل کلی ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #0b1a2b;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #eef5ff;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== هدر ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 30px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo {
+            font-size: 36px;
+        }
+        .site-title {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(to left, #b3f0ff, #5ac8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 8px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.04);
+            color: #eef5ff;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .search-box input:focus {
+            border-color: rgba(90, 200, 255, 0.3);
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .search-box input::placeholder {
+            color: #667799;
+        }
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #0f1a2b;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-top: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 100;
+            display: none;
+            padding: 8px;
+        }
+        .search-results.active {
+            display: block;
+        }
+        .search-results .result-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .search-results .result-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .search-results .result-item img {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .search-results .result-item .info {
+            flex: 1;
+        }
+        .search-results .result-item .info .name {
+            font-weight: 600;
+        }
+        .search-results .result-item .info .author {
+            font-size: 12px;
+            color: #8899bb;
+        }
+        .search-results .result-item .badge {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 30px;
+            background: rgba(90, 200, 255, 0.1);
+            color: #5ac8ff;
+        }
+        .search-results .empty-msg {
+            text-align: center;
+            padding: 20px;
+            color: #667799;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .user-badge {
+            background: rgba(90, 200, 255, 0.1);
+            padding: 6px 18px;
+            border-radius: 40px;
+            color: #b3e0ff;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(90, 200, 255, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .user-badge:hover {
+            background: rgba(90, 200, 255, 0.15);
+        }
+        .user-badge .score {
+            color: #f5c542;
+        }
+        .btn-out {
+            background: rgba(255, 68, 102, 0.15);
+            border: 1px solid rgba(255, 68, 102, 0.3);
+            color: #ff6688;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-out:hover {
+            background: rgba(255, 68, 102, 0.25);
+            border-color: #ff4466;
+            color: #ff8899;
+            transform: scale(1.03);
+        }
+
+        /* ===== بنر ===== */
+        .hero {
+            background: linear-gradient(145deg, #0f1a2b, #16213e);
+            border-radius: 30px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .hero .diamond {
+            font-size: 72px;
+            display: block;
+            margin-bottom: 8px;
+            animation: floatDiamond 3s ease-in-out infinite;
+        }
+        @keyframes floatDiamond {
+            0%,
+            100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .hero h1 {
+            font-family: 'Kulak', 'B Yekan', 'Vazir', sans-serif;
+            font-size: 52px;
+            font-weight: 900;
+            background: linear-gradient(to left, #b3f0ff, #5ac8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+        }
+        .hero p {
+            color: #b3d9ff;
+            font-size: 20px;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+        .hero .btn-primary {
+            margin-top: 20px;
+            display: inline-block;
+            background: #5ac8ff;
+            color: #0b0e1a;
+            font-weight: 700;
+            padding: 14px 40px;
+            border-radius: 60px;
+            text-decoration: none;
+            transition: 0.3s;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 0 30px #00aaff55;
+        }
+        .hero .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 50px #00bbffaa;
+        }
+
+        /* ===== بخش‌ها ===== */
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #c0d4f0;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title span {
+            color: #5ac8ff;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(90, 200, 255, 0.2);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+        .card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .card .name {
+            font-weight: 700;
+            font-size: 16px;
+            color: #eef5ff;
+        }
+        .card .sub {
+            font-size: 13px;
+            color: #8899bb;
+        }
+        .card .badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 30px;
+            margin-top: 4px;
+            background: rgba(90, 200, 255, 0.1);
+            color: #5ac8ff;
+        }
+        .card .badge.free {
+            background: rgba(80, 255, 180, 0.1);
+            color: #88ffcc;
+        }
+        .card .badge.points {
+            background: rgba(245, 197, 66, 0.1);
+            color: #f5c542;
+        }
+        .card .badge.paid {
+            background: rgba(255, 80, 80, 0.1);
+            color: #ff6688;
+        }
+        .card .badge.game {
+            background: rgba(160, 80, 255, 0.1);
+            color: #b388ff;
+        }
+
+        /* ===== فوتر ===== */
+        .footer {
+            margin-top: 40px;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            color: #667799;
+            font-size: 14px;
+        }
+
+        /* ===== صفحه‌ی ورود ===== */
+        .login-card {
+            width: 420px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            border-radius: 40px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            margin: 40px auto;
+        }
+        .login-card .logo { font-size: 48px; margin-bottom: 4px; }
+        .login-card h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(to left, #b3f0ff, #5ac8ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+        .login-card .sub { color: #8899bb; font-size: 14px; margin-bottom: 28px; }
+        .login-card .form-group { text-align: right; margin-bottom: 18px; }
+        .login-card .form-group label { display: block; font-size: 14px; font-weight: 600; color: #c0d4f0; margin-bottom: 6px; }
+        .login-card .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #eef5ff;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .login-card .form-group input:focus {
+            border-color: #5ac8ff;
+            box-shadow: 0 0 0 4px #5ac8ff33;
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .login-card .form-group input::placeholder { color: #667799; }
+        .login-card .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #0b0e1a;
+            background: linear-gradient(to left, #5ac8ff, #00a3d4);
+            cursor: pointer;
+            box-shadow: 0 0 30px #00aaff55;
+            transition: 0.3s;
+            margin-top: 6px;
+        }
+        .login-card .btn:hover { transform: scale(1.02); box-shadow: 0 0 50px #00bbffaa; }
+        .login-card .toggle-link { margin-top: 22px; color: #8899bb; font-size: 15px; }
+        .login-card .toggle-link a { color: #5ac8ff; text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .login-card .toggle-link a:hover { text-shadow: 0 0 20px #5ac8ffaa; }
+        .login-card .message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 14px;
+            display: none;
+            background: rgba(90, 200, 255, 0.08);
+            border: 1px solid #5ac8ff33;
+            color: #b3e0ff;
+        }
+        .login-card .message.error { background: rgba(255, 80, 80, 0.08); border-color: #ff555533; color: #ff9999; }
+        .login-card .message.success { background: rgba(80, 255, 180, 0.08); border-color: #55ffaa33; color: #88ffcc; }
+        .login-card .code-display {
+            margin: 18px 0 8px;
+            padding: 18px;
+            background: rgba(90, 200, 255, 0.06);
+            border: 2px dashed #5ac8ff55;
+            border-radius: 20px;
+            display: none;
+        }
+        .login-card .code-display .code {
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #b3f0ff;
+            text-shadow: 0 0 40px #00aaff88;
+            font-family: monospace;
+        }
+        .login-card .code-display .label { font-size: 13px; color: #8899bb; margin-top: 6px; }
+        .login-card .hidden { display: none !important; }
+
+        /* ===== صفحه‌ی پروفایل ===== */
+        .profile-card {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border-radius: 40px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            margin: 40px auto;
+        }
+        .profile-card .avatar { font-size: 72px; margin-bottom: 8px; }
+        .profile-card .username { font-size: 28px; font-weight: 800; color: #b3f0ff; margin-bottom: 4px; }
+        .profile-card .code-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px dashed rgba(90, 200, 255, 0.2);
+            margin: 16px 0;
+            display: inline-block;
+        }
+        .profile-card .code-box .label { font-size: 13px; color: #8899bb; }
+        .profile-card .code-box .code {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: #5ac8ff;
+            font-family: monospace;
+        }
+        .profile-card .copy-btn {
+            background: rgba(90, 200, 255, 0.1);
+            border: none;
+            color: #5ac8ff;
+            padding: 4px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 6px;
+            transition: 0.3s;
+        }
+        .profile-card .copy-btn:hover { background: rgba(90, 200, 255, 0.2); }
+        .profile-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .profile-card .info-row .label { color: #8899bb; }
+        .profile-card .info-row .value { color: #eef5ff; font-weight: 600; }
+        .profile-card .back-btn {
+            display: inline-block;
+            margin-top: 24px;
+            background: rgba(255, 255, 255, 0.06);
+            color: #8899bb;
+            padding: 10px 28px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: 0.3s;
+        }
+        .profile-card .back-btn:hover { background: rgba(255, 255, 255, 0.1); color: #eef5ff; }
+        .profile-card .logout-btn {
+            background: rgba(255, 68, 102, 0.15);
+            border: 1px solid rgba(255, 68, 102, 0.2);
+            color: #ff6688;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+        .profile-card .logout-btn:hover { background: rgba(255, 68, 102, 0.25); }
+
+        /* ===== صفحه‌ی کتاب (تمام‌صفحه) ===== */
+        .book-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0b1a2b;
+            z-index: 999;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .book-page.active { display: block; }
+        .book-page .close-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 68, 102, 0.15);
+            border: 1px solid rgba(255, 68, 102, 0.2);
+            color: #ff6688;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 1000;
+        }
+        .book-page .close-btn:hover { background: rgba(255, 68, 102, 0.25); }
+        .book-page .book-content {
+            max-width: 800px;
+            margin: 60px auto 0;
+            padding: 20px;
+        }
+        .book-page .book-content img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        .book-page .book-content .title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #b3f0ff;
+            margin-bottom: 4px;
+        }
+        .book-page .book-content .author {
+            font-size: 18px;
+            color: #8899bb;
+            margin-bottom: 8px;
+        }
+        .book-page .book-content .genre {
+            display: inline-block;
+            background: rgba(90, 200, 255, 0.1);
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #5ac8ff;
+            border: 1px solid rgba(90, 200, 255, 0.1);
+            margin-bottom: 16px;
+        }
+        .book-page .book-content .desc {
+            color: #c0d4f0;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        .book-page .book-content .content {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 16px;
+            color: #d0d8c0;
+            line-height: 1.8;
+            font-size: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 16px;
+        }
+        .book-page .book-content .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+        }
+        .book-page .book-content .actions .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .book-page .book-content .actions .btn-primary {
+            background: #5ac8ff;
+            color: #0b0e1a;
+        }
+        .book-page .book-content .actions .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 30px #5ac8ff66;
+        }
+        .book-page .book-content .actions .btn-secondary {
+            background: rgba(255, 255, 255, 0.04);
+            color: #b3e0ff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .book-page .book-content .actions .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .book-page .book-content .actions .btn-disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .book-page .book-content .game-container {
+            margin: 16px 0;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .book-page .book-content .game-container iframe {
+            width: 100%;
+            min-height: 400px;
+            border: none;
+            border-radius: 12px;
+        }
+        .book-page .book-content .quiz-section {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .book-page .book-content .quiz-section .quiz-question {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .book-page .book-content .quiz-section .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .book-page .book-content .quiz-section .quiz-options button {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            color: #eef5ff;
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: right;
+        }
+        .book-page .book-content .quiz-section .quiz-options button:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .book-page .book-content .quiz-section .quiz-options button.correct {
+            background: rgba(80, 255, 180, 0.15);
+            border-color: #55ffaa55;
+            color: #88ffcc;
+        }
+        .book-page .book-content .quiz-section .quiz-options button.wrong {
+            background: rgba(255, 80, 80, 0.15);
+            border-color: #ff555555;
+            color: #ff9999;
+        }
+
+        /* ===== صفحه‌ی همه‌ی کتاب‌ها ===== */
+        .all-books-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px 20px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 30px;
+        }
+
+        /* ===== ریسپانسیو ===== */
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 32px; }
+            .hero .diamond { font-size: 48px; }
+            .header { padding: 12px 16px; }
+            .site-title { font-size: 18px; }
+            .logo { font-size: 28px; }
+            .user-badge { font-size: 12px; padding: 4px 12px; }
+            .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+            .search-box { min-width: 120px; }
+            .login-card { width: 100%; padding: 28px 18px; }
+            .book-page .book-content { padding: 10px; margin-top: 40px; }
+            .book-page .book-content .title { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================ -->
+    <!-- ===== صفحه‌ی ورود ===== -->
+    <div id="loginPage" class="container">
+        <div class="login-card">
+            <div class="logo">📚</div>
+            <h1>کتابخانه نگار</h1>
+            <div class="sub">به دنیای کتاب‌ها خوش آمدید</div>
+            <div class="message" id="message"></div>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>🔑 کد ۱۰ رقمی خود را وارد کنید</label>
+                    <input type="text" id="loginCode" placeholder="مثلاً ۴۸۲۶۱۹۳۷۴۰" maxlength="10" inputmode="numeric" />
+                </div>
+                <button class="btn" id="loginBtn">ورود به کتابخانه</button>
+                <div class="toggle-link">تا حالا ثبت‌نام نکرده‌اید؟ <a id="showRegister">ثبت‌نام</a></div>
+            </div>
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>👤 نام کاربری</label>
+                    <input type="text" id="regUsername" placeholder="مثلاً mahdi_books" />
+                </div>
+                <button class="btn" id="registerBtn">ثبت‌نام و دریافت کد</button>
+                <div class="code-display" id="codeDisplay">
+                    <div class="code" id="generatedCode">۱۲۳۴۵۶۷۸۹۰</div>
+                    <div class="label">✅ این کد ۱۰ رقمی، کلید ورود شماست. آن را نزد خود نگه دارید.</div>
+                </div>
+                <div class="toggle-link">قبلاً ثبت‌نام کرده‌اید؟ <a id="showLogin">ورود</a></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== صفحه‌ی اصلی ===== -->
+    <div id="mainPage" class="container hidden">
+        <header class="header">
+            <div class="header-left">
+                <span class="logo">📚</span>
+                <span class="site-title">کتابخانه نگار</span>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 جستجوی کتاب..." oninput="handleSearch()" />
+                <div class="search-results" id="searchResults"></div>
+            </div>
+            <div class="header-actions">
+                <a href="#" class="user-badge" onclick="showProfile()">
+                    👤 <span id="usernameDisplay">کاربر</span>
+                    🏆 <span class="score" id="headerScore">۰</span>
+                </a>
+                <a href="#" class="btn-out" onclick="logout()">✕ خروج</a>
+            </div>
+        </header>
+
+        <section class="hero">
+            <span class="diamond">💎</span>
+            <h1>کتابخانه نگار</h1>
+            <p>هزاران کتاب رایگان در گوشی شما ❗</p>
+            <button class="btn-primary" onclick="showAllBooks()">مشاهده کتاب‌ها</button>
+        </section>
+
+        <!-- لیست‌ها -->
+        <div class="section-title">📋 <span>لیست‌های کتاب</span></div>
+        <div class="grid" id="listsGrid"></div>
+
+        <!-- مغازه -->
+        <div class="section-title">🛍️ <span>مغازه‌ی امتیاز</span></div>
+        <div class="grid" id="shopGrid"></div>
+
+        <footer class="footer">
+            <div>© ۱۴۰۴ کتابخانه نگار</div>
+        </footer>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== صفحه‌ی پروفایل ===== -->
+    <div id="profilePage" class="container hidden">
+        <div class="profile-card">
+            <div class="avatar">👤</div>
+            <div class="username" id="profileUsername">کاربر</div>
+            <div class="code-box">
+                <div class="label">🔑 کد ورود شما</div>
+                <div class="code" id="profileCode">------</div>
+                <button class="copy-btn" onclick="copyCode()">📋 کپی کد</button>
+            </div>
+            <div class="info-row"><span class="label">🏆 امتیاز</span><span class="value" id="profileScore">۰</span></div>
+            <div class="info-row"><span class="label">⭐ نقش</span><span class="value" id="profileRole">کاربر عادی</span></div>
+            <a href="#" class="back-btn" onclick="showMain()">🏠 بازگشت به کتابخانه</a><br />
+            <button class="logout-btn" onclick="logout()">🚪 خروج از حساب</button>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== صفحه‌ی همه‌ی کتاب‌ها ===== -->
+    <div id="allBooksPage" class="container hidden">
+        <div class="all-books-header">
+            <div class="header-left">
+                <span class="logo">📚</span>
+                <span class="site-title">کتابخانه نگار</span>
+            </div>
+            <div class="header-actions">
+                <a href="#" class="btn-out" onclick="showMain()">✕ بازگشت</a>
+            </div>
+        </div>
+        <div class="section-title">📖 <span>همه‌ی کتاب‌ها</span></div>
+        <div class="grid" id="allBooksGrid"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== صفحه‌ی کتاب (تمام‌صفحه) ===== -->
+    <div class="book-page" id="bookPage">
+        <button class="close-btn" onclick="closeBookPage()">✕ بستن</button>
+        <div class="book-content" id="bookPageContent"></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ===== اسکریپت ===== -->
+    <script>
+        // ================================================================
+        //  دیتابیس‌ها (localStorage)
+        // ================================================================
+
+        function getBooks() { return JSON.parse(localStorage.getItem('negarBooks')) || []; }
+
+        function saveBooks(b) { localStorage.setItem('negarBooks', JSON.stringify(b)); }
+
+        function getLists() { return JSON.parse(localStorage.getItem('negarLists')) || []; }
+
+        function getGames() { return JSON.parse(localStorage.getItem('negarGames')) || []; }
+
+        function getQuestions() { return JSON.parse(localStorage.getItem('negarQuestions')) || []; }
+
+        function getShopItems() { return JSON.parse(localStorage.getItem('negarShopItems')) || []; }
+
+        function getUsers() { return JSON.parse(localStorage.getItem('negarUsers')) || []; }
+
+        function saveUsers(u) { localStorage.setItem('negarUsers', JSON.stringify(u)); }
+
+        // ================================================================
+        //  کاربر فعلی
+        // ================================================================
+
+        let currentUser = JSON.parse(localStorage.getItem('negarUser'));
+
+        // ================================================================
+        //  مدیریت صفحات
+        // ================================================================
+
+        function showPage(page) {
+            document.querySelectorAll('#loginPage, #mainPage, #profilePage, #allBooksPage').forEach(el => el.classList.add(
+            'hidden'));
+            document.getElementById(page).classList.remove('hidden');
+        }
+
+        function showLogin() {
+            showPage('loginPage');
+            document.getElementById('message').style.display = 'none';
+            document.getElementById('message').className = 'message';
+        }
+
+        function showMain() {
+            if (!currentUser) { showLogin(); return; }
+            showPage('mainPage');
+            loadUser();
+            renderLists();
+            renderShop();
+        }
+
+        function showProfile() {
+            if (!currentUser) { showLogin(); return; }
+            showPage('profilePage');
+            document.getElementById('profileUsername').textContent = currentUser.username || 'کاربر';
+            document.getElementById('profileCode').textContent = currentUser.code || '------';
+            document.getElementById('profileScore').textContent = localStorage.getItem('negarLibraryScore') || 0;
+            document.getElementById('profileRole').textContent = currentUser.isAdmin ? '⭐ ادمین' : 'کاربر عادی';
+        }
+
+        function showAllBooks() {
+            if (!currentUser) { showLogin(); return; }
+            showPage('allBooksPage');
+            renderAllBooks();
+        }
+
+        // ================================================================
+        //  ورود و ثبت‌نام
+        // ================================================================
+
+        let users = getUsers();
+
+        if (users.length === 0) {
+            users = [
+                { username: 'ali', code: '4826193740', active: true, isAdmin: false },
+                { username: 'sara', code: '7152839406', active: true, isAdmin: false },
+            ];
+            saveUsers(users);
+        }
+
+        function saveUsersLocal() { saveUsers(users); }
+
+        function generateCode() { return Math.floor(1000000000 + Math.random() * 9000000000).toString(); }
+
+        function isCodeTaken(code) { return users.some(u => u.code === code && u.active); }
+
+        function findUserByCode(code) { return users.find(u => u.code === code && u.active); }
+
+        function showMessage(text, type = 'info') {
+            const el = document.getElementById('message');
+            el.textContent = text;
+            el.className = 'message ' + type;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 5000);
+        }
+
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showRegister = document.getElementById('showRegister');
+        const showLoginLink = document.getElementById('showLogin');
+        const loginBtn = document.getElementById('loginBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const loginCode = document.getElementById('loginCode');
+        const regUsername = document.getElementById('regUsername');
+        const codeDisplay = document.getElementById('codeDisplay');
+        const generatedCode = document.getElementById('generatedCode');
+
+        showRegister.addEventListener('click', () => {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            codeDisplay.style.display = 'none';
+            document.getElementById('message').style.display = 'none';
+        });
+
+        showLoginLink.addEventListener('click', () => {
+            registerForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+            codeDisplay.style.display = 'none';
+            document.getElementById('message').style.display = 'none';
+        });
+
+        loginBtn.addEventListener('click', () => {
+            const code = loginCode.value.trim();
+            if (!code || code.length !== 10) { showMessage('⚠️ کد باید دقیقاً ۱۰ رقم باشد.', 'error'); return; }
+            const user = findUserByCode(code);
+            if (user) {
+                currentUser = { username: user.username, code: user.code, isAdmin: user.isAdmin || false };
+                localStorage.setItem('negarUser', JSON.stringify(currentUser));
+                showMessage(`✅ خوش آمدی ${user.username}!`, 'success');
+                setTimeout(() => showMain(), 500);
+            } else {
+                showMessage('❌ کد اشتباه است یا کاربری با این کد وجود ندارد.', 'error');
+            }
+        });
+
+        registerBtn.addEventListener('click', () => {
+            const username = regUsername.value.trim();
+            if (!username || username.length < 3) { showMessage('⚠️ نام کاربری حداقل ۳ حرف باشد.', 'error'); return; }
+            if (users.some(u => u.username === username && u.active)) { showMessage('⚠️ این نام کاربری قبلاً ثبت شده است.',
+                    'error'); return; }
+
+            let newCode;
+            let attempts = 0;
+            do {
+                newCode = generateCode();
+                attempts++;
+                if (attempts > 1000) { showMessage('❌ خطا در تولید کد.', 'error'); return; }
+            } while (isCodeTaken(newCode));
+
+            users.push({ username, code: newCode, active: true, isAdmin: false });
+            saveUsersLocal();
+            generatedCode.textContent = newCode;
+            codeDisplay.style.display = 'block';
+            showMessage('✅ ثبت‌نام با موفقیت انجام شد.', 'success');
+            regUsername.value = '';
+        });
+
+        loginCode.addEventListener('keypress', (e) => { if (e.key === 'Enter') loginBtn.click(); });
+        regUsername.addEventListener('keypress', (e) => { if (e.key === 'Enter') registerBtn.click(); });
+
+        // ================================================================
+        //  کاربر
+        // ================================================================
+
+        function loadUser() {
+            document.getElementById('usernameDisplay').textContent = currentUser.username || 'مهمان';
+            document.getElementById('headerScore').textContent = localStorage.getItem('negarLibraryScore') || 0;
+        }
+
+        function logout() {
+            if (confirm('آیا از خروج مطمئن هستید؟')) {
+                localStorage.removeItem('negarUser');
+                currentUser = null;
+                showLogin();
+            }
+        }
+
+        function copyCode() {
+            const code = document.getElementById('profileCode').textContent;
+            navigator.clipboard.writeText(code).then(() => alert('✅ کد کپی شد!')).catch(() => alert('❌ کپی نشد. لطفاً دستی کپی کنید.'));
+        }
+
+        // ================================================================
+        //  جستجو (ردیفی مثل مایکت)
+        // ================================================================
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            const resultsContainer = document.getElementById('searchResults');
+
+            // ورود مخفی به پنل مدیریت
+            if (query === 'AR#9x2V5q8P') {
+                if (currentUser && currentUser.isAdmin) {
+                    window.open('admin-panel.html', '_blank');
+                } else {
+                    alert('⛔ شما دسترسی مدیریت ندارید!');
+                }
+                document.getElementById('searchInput').value = '';
+                resultsContainer.classList.remove('active');
+                return;
+            }
+
+            if (query.length < 2) {
+                resultsContainer.classList.remove('active');
+                return;
+            }
+
+            const books = getBooks();
+            const filtered = books.filter(b =>
+                b.name.toLowerCase().includes(query.toLowerCase()) ||
+                (b.author && b.author.toLowerCase().includes(query.toLowerCase()))
+            );
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `<div class="empty-msg">📭 کتابی یافت نشد.</div>`;
+                resultsContainer.classList.add('active');
+                return;
+            }
+
+            resultsContainer.innerHTML = filtered.map(b => `
+                <div class="result-item" onclick="openBookPage(${b.id})">
+                    ${b.image ? `<img src="${b.image}" alt="${b.name}" />` : '<div style="font-size:28px;">📚</div>'}
+                    <div class="info">
+                        <div class="name">${b.name}</div>
+                        <div class="author">${b.author || 'ناشناس'}</div>
+                    </div>
+                    <span class="badge">${b.accessType === 'free' ? '🆓 رایگان' : b.accessType === 'points' ? '⭐ ' + b.pointsRequired : '💰 ' + b.price}</span>
+                </div>
+            `).join('');
+
+            resultsContainer.classList.add('active');
+        }
+
+        // بستن نتایج جستجو با کلیک خارج
+        document.addEventListener('click', function(e) {
+            const searchBox = document.querySelector('.search-box');
+            if (!searchBox.contains(e.target)) {
+                document.getElementById('searchResults').classList.remove('active');
+            }
+        });
+
+        // ================================================================
+        //  نمایش لیست‌ها
+        // ================================================================
+
+        function renderLists() {
+            const lists = getLists();
+            const container = document.getElementById('listsGrid');
+            if (lists.length === 0) {
+                container.innerHTML = `<div style="color:#667799; text-align:center; padding:20px; grid-column:1/-1;">📭 هیچ لیستی ثبت نشده است.</div>`;
+                return;
+            }
+            container.innerHTML = lists.map(l => `
+                <div class="card" onclick="openBookPageByList(${l.id})">
+                    ${l.image ? `<img src="${l.image}" alt="${l.name}" />` : '<div style="font-size:60px; padding:30px 0;">📋</div>'}
+                    <div class="name">${l.name}</div>
+                    <div class="sub">${l.desc || ''}</div>
+                </div>
+            `).join('');
+        }
+
+        function openBookPageByList(listId) {
+            const lists = getLists();
+            const list = lists.find(l => l.id === listId);
+            if (!list || !list.books) return;
+            const bookIds = list.books.split(',').map(Number);
+            if (bookIds.length > 0) {
+                openBookPage(bookIds[0]);
+            }
+        }
+
+        // ================================================================
+        //  مغازه
+        // ================================================================
+
+        function renderShop() {
+            const items = getShopItems();
+            const container = document.getElementById('shopGrid');
+            if (items.length === 0) {
+                container.innerHTML = `<div style="color:#667799; text-align:center; padding:20px; grid-column:1/-1;">🛍️ هیچ محصولی ثبت نشده است.</div>`;
+                return;
+            }
+            container.innerHTML = items.map(item => `
+                <div class="card" onclick="buyShopItem(${item.id})">
+                    ${item.image ? `<img src="${item.image}" alt="${item.name}" />` : '<div style="font-size:60px; padding:20px 0;">🛍️</div>'}
+                    <div class="name">${item.name}</div>
+                    <div class="sub">${item.desc || ''}</div>
+                    <span class="badge points">⭐ ${item.price} امتیاز</span>
+                </div>
+            `).join('');
+        }
+
+        function buyShopItem(id) {
+            const items = getShopItems();
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            let score = parseInt(localStorage.getItem('negarLibraryScore')) || 0;
+            if (score < item.price) {
+                alert('❌ امتیاز شما کافی نیست!');
+                return;
+            }
+            if (confirm(`آیا از خرید "${item.name}" به قیمت ${item.price} امتیاز مطمئن هستید؟`)) {
+                score -= item.price;
+                localStorage.setItem('negarLibraryScore', score);
+                document.getElementById('headerScore').textContent = score;
+                alert('✅ خرید با موفقیت انجام شد!');
+                renderShop();
+            }
+        }
+
+        // ================================================================
+        //  نمایش همه‌ی کتاب‌ها
+        // ================================================================
+
+        function renderAllBooks() {
+            const books = getBooks();
+            const container = document.getElementById('allBooksGrid');
+            if (books.length === 0) {
+                container.innerHTML = `<div style="color:#667799; text-align:center; padding:20px; grid-column:1/-1;">📭 هیچ کتابی ثبت نشده است.</div>`;
+                return;
+            }
+            container.innerHTML = books.map(b => `
+                <div class="card" onclick="openBookPage(${b.id})">
+                    ${b.image ? `<img src="${b.image}" alt="${b.name}" />` : '<div style="font-size:60px; padding:20px 0;">📚</div>'}
+                    <div class="name">${b.name}</div>
+                    <div class="sub">${b.author || 'ناشناس'}</div>
+                    <span class="badge ${b.accessType === 'free' ? 'free' : b.accessType === 'points' ? 'points' : 'paid'}">${b.accessType === 'free' ? '🆓 رایگان' : b.accessType === 'points' ? '⭐ ' + b.pointsRequired + ' امتیاز' : '💰 ' + b.price + ' تومان'}</span>
+                    ${b.type === 'game' ? '<span class="badge game">🎮 بازی</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        // ================================================================
+        //  صفحه‌ی کتاب (تمام‌صفحه)
+        // ================================================================
+
+        function openBookPage(bookId) {
+            const books = getBooks();
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+
+            const page = document.getElementById('bookPage');
+            const content = document.getElementById('bookPageContent');
+
+            let actionsHtml = '';
+
+            // کتاب بازی
+            if (book.type === 'game') {
+                const games = getGames();
+                const game = games.find(g => g.id === book.gameId);
+                if (game) {
+                    if (game.html) {
+                        actionsHtml += `
+                            <div class="game-container">
+                                <h4 style="margin-bottom:8px;">🎮 ${game.name}</h4>
+                                ${game.html}
+                            </div>
+                        `;
+                    } else if (game.link && game.link !== '#') {
+                        actionsHtml += `<a href="${game.link}" target="_blank" class="btn btn-primary">🎮 بازی کن</a>`;
+                    }
+                }
+            } else {
+                // کتاب معمولی
+                if (book.accessType === 'free') {
+                    actionsHtml += `<button class="btn btn-primary" onclick="alert('📖 مطالعه آنلاین کتاب "${book.name}"')">📖 مطالعه آنلاین</button>`;
+                } else if (book.accessType === 'points') {
+                    const score = parseInt(localStorage.getItem('negarLibraryScore')) || 0;
+                    if (score >= book.pointsRequired) {
+                        actionsHtml += `<button class="btn btn-primary" onclick="buyBookWithPoints(${book.id})">🔓 باز کردن با امتیاز (${book.pointsRequired})</button>`;
+                    } else {
+                        actionsHtml += `<button class="btn btn-secondary btn-disabled">❌ امتیاز کافی نیست (${book.pointsRequired})</button>`;
+                    }
+                } else if (book.accessType === 'paid') {
+                    actionsHtml += `<button class="btn btn-primary" onclick="alert('💳 درگاه پرداخت به زودی...')">💳 خرید به قیمت ${book.price} تومان</button>`;
+                }
+                if (book.pdfLink) {
+                    actionsHtml += `<a href="${book.pdfLink}" target="_blank" class="btn btn-secondary">📄 دانلود PDF</a>`;
+                }
+            }
+
+            // سوالات مرتبط با کتاب
+            const questions = getQuestions().filter(q => q.bookId == bookId || q.bookId === null || q.bookId === '');
+            let quizHtml = '';
+            if (questions.length > 0) {
+                quizHtml = `<div class="quiz-section"><h4>❓ مسابقه‌ی کتاب</h4>`;
+                questions.forEach((q, index) => {
+                    quizHtml += `
+                        <div class="quiz-question">${index + 1}. ${q.question}</div>
+                        <div class="quiz-options" id="quiz-${q.id}">
+                            ${q.options.map((opt, i) => `
+                                <button onclick="checkAnswer(${q.id}, ${i})">${opt}</button>
+                            `).join('')}
+                        </div>
+                    `;
+                });
+                quizHtml += `</div>`;
+            }
+
+            content.innerHTML = `
+                ${book.image ? `<img src="${book.image}" alt="${book.name}" />` : ''}
+                <div class="title">${book.name}</div>
+                <div class="author">✍️ ${book.author || 'ناشناس'}</div>
+                <span class="genre">${book.genre || 'عمومی'}</span>
+                <div class="desc">${book.desc || 'توضیحاتی برای این کتاب ثبت نشده است.'}</div>
+                ${book.content ? `<div class="content">${book.content}</div>` : ''}
+                ${book.trailer ? `<div style="margin:12px 0;"><a href="${book.trailer}" target="_blank" class="btn btn-secondary">🎬 تماشای تیزر</a></div>` : ''}
+                <div class="actions">${actionsHtml}</div>
+                ${quizHtml}
+            `;
+
+            page.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeBookPage() {
+            document.getElementById('bookPage').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ================================================================
+        //  خرید کتاب با امتیاز
+        // ================================================================
+
+        function buyBookWithPoints(bookId) {
+            const books = getBooks();
+            const book = books.find(b => b.id === bookId);
+            if (!book) return;
+            let score = parseInt(localStorage.getItem('negarLibraryScore')) || 0;
+            if (score < book.pointsRequired) {
+                alert('❌ امتیاز شما کافی نیست!');
+                return;
+            }
+            if (confirm(`آیا از باز کردن کتاب "${book.name}" به قیمت ${book.pointsRequired} امتیاز مطمئن هستید؟`)) {
+                score -= book.pointsRequired;
+                localStorage.setItem('negarLibraryScore', score);
+                document.getElementById('headerScore').textContent = score;
+                alert('✅ کتاب با موفقیت باز شد!');
+                closeBookPage();
+                renderAllBooks();
+            }
+        }
+
+        // ================================================================
+        //  پاسخ به سوالات
+        // ================================================================
+
+        function checkAnswer(questionId, selected) {
+            const questions = getQuestions();
+            const q = questions.find(q => q.id === questionId);
+            if (!q) return;
+
+            const container = document.getElementById(`quiz-${q.id}`);
+            const buttons = container.querySelectorAll('button');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selected === q.correct) {
+                buttons[selected].classList.add('correct');
+                let score = parseInt(localStorage.getItem('negarLibraryScore')) || 0;
+                score += q.points;
+                localStorage.setItem('negarLibraryScore', score);
+                document.getElementById('headerScore').textContent = score;
+                alert(`✅ پاسخ درست! +${q.points} امتیاز دریافت کردید.`);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[q.correct].classList.add('correct');
+                alert(`❌ پاسخ نادرست! پاسخ صحیح گزینه‌ی ${q.correct + 1} بود.`);
+            }
+        }
+
+        // ================================================================
+        //  مقداردهی اولیه
+        // ================================================================
+
+        if (getBooks().length === 0) {
+            saveBooks([
+                { id: 1, name: 'صد سال تنهایی', author: 'گابریل گارسیا مارکز', genre: 'رمان', image: '',
+                    desc: 'داستان خانواده‌ی بوئندیا.', content: 'متن کامل کتاب صد سال تنهایی...', accessType: 'free',
+                    pointsRequired: 0, price: 0, type: 'normal', pdfLink: '' },
+                { id: 2, name: 'دنیای سوفی', author: 'یوستین گردر', genre: 'فلسفه', image: '',
+                    desc: 'تاریخ فلسفه به زبان داستان.', content: 'متن کامل کتاب دنیای سوفی...', accessType: 'points',
+                    pointsRequired: 50, price: 0, type: 'normal', pdfLink: '' },
+                { id: 3, name: 'بوف کور', author: 'صادق هدایت', genre: 'رمان', image: '',
+                    desc: 'یکی از مشهورترین رمان‌های ایرانی.', content: 'متن کامل کتاب بوف کور...', accessType: 'paid',
+                    pointsRequired: 0, price: 15000, type: 'normal', pdfLink: '' },
+            ]);
+        }
+
+        if (currentUser) {
+            showMain();
+        } else {
+            showLogin();
+        }
+    </script>
+</body>
+              </html>
